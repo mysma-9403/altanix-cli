@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.singleton.1.6.0.schema.json
+PackageIdentifier: Altanix.Altanix
+PackageVersion: 0.1.0
+PackageLocale: en-US
+Publisher: Altanix
+PublisherUrl: https://altanix.dev
+PublisherSupportUrl: https://github.com/mysma-9403/altanix-cli/issues
+Author: Maciej Myszkiewicz
+PackageName: Altanix Verified Changes Engine CLI
+PackageUrl: https://altanix.dev
+License: Proprietary
+ShortDescription: Architectural Code Review, Full-Repository Audit, Semantic Code Graph & SARIF 2.1.0 AppSec CLI.
+Description: >-
+  Altanix is a high-performance Rust CLI and Verified Changes Engine that performs
+  full-repository architectural and security audits (altanix audit-repo), incremental
+  Pull Request blast-radius analysis (altanix scan), architectural contract enforcement,
+  and closed-loop 1-click fix verification.
+Moniker: altanix
+Tags:
+  - code-review
+  - appsec
+  - static-analysis
+  - sarif
+  - rust
+  - security-audit
+  - architecture
+Commands:
+  - altanix
+Installers:
+  - Architecture: x64
+    InstallerType: zip
+    NestedInstallerType: portable
+    NestedInstallerFiles:
+      - RelativeFilePath: altanix.exe
+        PortableCommandAlias: altanix
+    InstallerUrl: https://github.com/mysma-9403/altanix-cli/releases/download/v0.1.0/altanix-windows-amd64.zip
+    InstallerSha256: 0000000000000000000000000000000000000000000000000000000000000000
+ManifestType: singleton
+ManifestVersion: 1.6.0

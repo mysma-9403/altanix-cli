@@ -1,0 +1,17 @@
+# Maintainer: Maciej Myszkiewicz <maciej@altanix.dev>
+pkgname=altanix-bin
+_pkgname=altanix
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Altanix Verified Changes Engine — Architectural Code Review, Full-Repo Audit & SARIF 2.1.0 AppSec CLI"
+arch=('x86_64')
+url="https://altanix.dev"
+license=('custom:Altanix')
+provides=('altanix')
+conflicts=('altanix')
+source_x86_64=("${_pkgname}-${pkgver}-linux-amd64.tar.gz::https://altanix.dev/releases/altanix-linux-amd64.tar.gz")
+sha256sums_x86_64=('SKIP')
+
+package() {
+    install -Dm755 "${srcdir}/altanix" "${pkgdir}/usr/bin/altanix"
+}

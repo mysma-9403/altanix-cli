@@ -1,0 +1,23 @@
+{
+  "version": "0.1.0",
+  "description": "Altanix Verified Changes Engine — Architectural Code Review, Full-Repo Audit & SARIF 2.1.0 AppSec CLI",
+  "homepage": "https://altanix.dev",
+  "license": "Proprietary",
+  "architecture": {
+    "64bit": {
+      "url": "https://github.com/mysma-9403/altanix-cli/releases/download/v0.1.0/altanix-windows-amd64.zip",
+      "hash": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  },
+  "bin": "altanix.exe",
+  "checkver": {
+    "github": "https://github.com/mysma-9403/altanix-cli"
+  },
+  "autoupdate": {
+    "architecture": {
+      "64bit": {
+        "url": "https://github.com/mysma-9403/altanix-cli/releases/download/v$version/altanix-windows-amd64.zip"
+      }
+    }
+  }
+}

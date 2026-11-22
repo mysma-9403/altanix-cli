@@ -1,0 +1,29 @@
+{
+  "name": "@altanix/cli",
+  "version": "0.1.0",
+  "description": "Altanix Verified Changes Engine — Architectural Code Review, Full-Repository Audit & SARIF 2.1.0 AppSec CLI",
+  "homepage": "https://altanix.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mysma-9403/altanix-cli.git"
+  },
+  "license": "MIT",
+  "bin": {
+    "altanix": "./bin/altanix.js"
+  },
+  "files": [
+    "bin/"
+  ],
+  "keywords": [
+    "altanix",
+    "code-review",
+    "appsec",
+    "sarif",
+    "static-analysis",
+    "architecture",
+    "rust"
+  ],
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}
