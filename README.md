@@ -1,51 +1,76 @@
-# 🪶 Altanix Verified Changes Engine — Official CLI Distribution
+# Altanix Verified Changes Engine - Official CLI & MCP Server
 
-**Altanix** ([https://altanix.dev](https://altanix.dev)) is an Architectural Code Review, Full-Repository Security Auditor, and Proof-Carrying PR Engine built in Rust.
+[![Altanix Security](https://altanix.dev/badge/RustSpaceLab/xtce-rs.svg)](https://altanix.dev/try)
 
-## 🚀 1-Command Installation
+Altanix (`https://altanix.dev`) is an architectural code review CLI, static PR/MR security scanner, and local stdio MCP server written in Rust.
 
-### macOS & Linux (Homebrew)
+You can test the static engine on any public GitHub PR, GitLab MR, or raw git diff without registering at [https://altanix.dev/try](https://altanix.dev/try).
+
+## Installation
+
+### macOS and Linux (Homebrew)
 ```bash
 brew tap mysma-9403/tap
 brew install altanix
 ```
 
-### macOS & Linux (Direct Shell Installer)
+### macOS and Linux (Shell Installer)
 ```bash
 curl -fsSL https://altanix.dev/install.sh | sh
 ```
 
-### Debian / Ubuntu (APT / `.deb`)
-```bash
-curl -fsSL https://altanix.dev/releases/altanix_0.1.0_amd64.deb -o altanix.deb
-sudo dpkg -i altanix.deb
-```
-Or add the official Altanix APT repository:
-```bash
-echo "deb [trusted=yes] https://altanix.dev/apt ./" | sudo tee /etc/apt/sources.list.d/altanix.list
-sudo apt update && sudo apt install altanix
-```
-
-### Windows 10 / 11 (PowerShell)
+### Windows (PowerShell)
 ```powershell
 irm https://altanix.dev/install.ps1 | iex
 ```
 
----
+## Quickstart Commands
 
-## ⚡ Quickstart Commands
-
-### 1. Run a 4-Stage Full-Repository Audit (with interactive HTML report)
+### 1. Local Stdio MCP Server (Claude Code, Cursor, Windsurf, Antigravity)
+Logs write to `stderr`, keeping `stdout` strictly clean JSON-RPC 2.0:
 ```bash
-altanix audit-repo --path . --open
+altanix mcp
+```
+In Claude Code:
+```bash
+claude mcp add altanix -- altanix mcp
+```
+In Cursor (`~/.cursor/mcp.json`):
+```json
+{
+  "mcpServers": {
+    "altanix": {
+      "command": "altanix",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+Exposed MCP tools: `altanix_ai_slop_guard`, `altanix_taint_check`, `altanix_deadlock_check`, `altanix_semver_check`, `altanix_cve_reachability`, and `altanix_compliance_report`. See [docs/MCP_SERVER.md](docs/MCP_SERVER.md).
+
+### 2. AI-Code Guard & Slopsquatting Check
+Detects hallucinated or typosquatted packages across crates.io, npm, and PyPI, plus vacuous test assertions (`assert!(true)`), swallowed catches, `todo!()` stubs, and hardcoded credentials:
+```bash
+altanix ai-guard --check-registries
 ```
 
-### 2. Audit Local Uncommitted Changes Before Push
+### 3. Local or Air-Gapped PR Review (Ollama / vLLM)
+Point `LLM_BASE_URL` at any OpenAI-compatible inference server so diffs stay inside your network:
 ```bash
+export LLM_BASE_URL=http://localhost:11434/v1
+export LLM_MODEL=qwen2.5-coder:14b
 altanix scan --local --open
 ```
 
-### 3. Real-Time Dependency CVE & Reachability Check
+### 4. EU CRA / NIS2 / DORA Compliance Report & GitLab MR
+```bash
+altanix compliance-report --path . --output compliance.json --html-output compliance.html
+altanix review-mr --project-id group/repo --mr 12 --base-url https://gitlab.com
+```
+Ready-to-use `.gitlab-ci.yml` template: `curl -fsSL https://altanix.dev/gitlab-ci.yml -o .gitlab-ci.yml`
+
+### 5. Real-Time Dependency CVE & Full Repo Audit
 ```bash
 altanix vuln-check --file Cargo.lock
+altanix audit-repo --path . --open
 ```
