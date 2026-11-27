@@ -17,6 +17,13 @@ Add to `~/.claude/claude_desktop_config.json` or `.mcp.json`:
 }
 ```
 
+Or run via Docker over `stdio`:
+
+```bash
+docker build -t altanix-mcp .
+docker run -i --rm -v "$(pwd):/workspace" altanix-mcp
+```
+
 ## 2. AI-Code & Slopsquatting Guard (`altanix ai-guard`)
 
 Catches LLM-hallucinated dependencies (typosquats and HTTP 404 phantom crates/npm/PyPI packages), vacuous assertions (`assert!(true)`, `expect(true).toBe(true)`), swallowed exceptions, and `todo!()` stubs:

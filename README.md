@@ -48,6 +48,12 @@ In Cursor (`~/.cursor/mcp.json`):
 ```
 Exposed MCP tools: `altanix_ai_slop_guard`, `altanix_taint_check`, `altanix_deadlock_check`, `altanix_semver_check`, `altanix_cve_reachability`, and `altanix_compliance_report`. See [docs/MCP_SERVER.md](docs/MCP_SERVER.md).
 
+In Docker (`stdio` transport):
+```bash
+docker build -t altanix-mcp .
+docker run -i --rm -v "$(pwd):/workspace" altanix-mcp
+```
+
 ### 2. AI-Code Guard & Slopsquatting Check
 Detects hallucinated or typosquatted packages across crates.io, npm, and PyPI, plus vacuous test assertions (`assert!(true)`), swallowed catches, `todo!()` stubs, and hardcoded credentials:
 ```bash
