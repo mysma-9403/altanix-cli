@@ -27,7 +27,7 @@ Everything for the MCP server (`src/mcp_server.rs`) and its 6 static analyzers i
 
 ## Build & Run from Source
 
-### Cargo (Rust 1.85+)
+### Cargo (Rust 1.88+)
 ```bash
 cargo build --release
 ./target/release/altanix mcp
@@ -39,7 +39,7 @@ cargo test
 ```
 
 ### Docker (`stdio` transport)
-The included `Dockerfile` compiles the `altanix` Rust binary directly from `src/` in a multi-stage `rust:1.85-bookworm` build:
+The included `Dockerfile` compiles the `altanix` Rust binary directly from `src/` in a multi-stage `rust:bookworm` build:
 ```bash
 docker build -t altanix-mcp .
 docker run -i --rm -v "$(pwd):/workspace" altanix-mcp
