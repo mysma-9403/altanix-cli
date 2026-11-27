@@ -1,41 +1,57 @@
-# Altanix Verified Changes Engine - Official CLI & MCP Server
+# Altanix MCP Server - Rust Static Code Review & Security Scanner
 
 [![Altanix Security](https://altanix.dev/badge/RustSpaceLab/xtce-rs.svg)](https://altanix.dev/try)
 
-Altanix (`https://altanix.dev`) is an architectural code review CLI, static PR/MR security scanner, and local stdio MCP server written in Rust.
+Open-source **Model Context Protocol (MCP) server** and static security analysis CLI written in Rust.
+Everything for the MCP server (`src/mcp_server.rs`) and its 6 static analyzers is built directly from Rust source in this repository under the MIT License.
 
-You can test the static engine on any public GitHub PR, GitLab MR, or raw git diff without registering at [https://altanix.dev/try](https://altanix.dev/try).
+## Source Architecture
 
-## Installation
+- `src/mcp_server.rs` - Stdio JSON-RPC 2.0 MCP server (`initialize`, `ping`, `tools/list`, `resources/list`, `prompts/list`, `tools/call`; logs strictly on `stderr`).
+- `src/taint_analysis.rs` - Cross-module taint flow analyzer (SQL injection, command injection, XSS, path traversal).
+- `src/deadlock_detector.rs` - Async concurrency analyzer detecting `std::sync::Mutex` held across `.await` points and lock-order inversions.
+- `src/ai_guard.rs` - AI-code risk guard catching slopsquatting typosquats across `crates.io`, `npm`, and `PyPI`, vacuous tests (`assert!(true)`), swallowed exceptions, `todo!()` stubs, and hardcoded credentials.
+- `src/semver_guard.rs` - Rust public API baseline/target diff analyzer for SemVer breaking changes.
+- `src/cve_sentinel.rs` & `src/vuln_client.rs` - Lockfile (`Cargo.lock`, `package-lock.json`, `requirements.txt`) CVE scanner against OSV.dev & CISA KEV with AST import reachability.
+- `src/compliance.rs` - EU CRA, NIS2 Art. 21, and DORA compliance evidence evaluator.
+- `src/diff_parser.rs` & `src/models.rs` - Unified git diff parser and OSV data schemas.
 
-### macOS and Linux (Homebrew)
+## MCP Tools Exposed
+
+1. `altanix_taint_check` - Cross-module taint analysis on a unified diff or local git repository.
+2. `altanix_deadlock_check` - Detects `std::sync::Mutex` across `.await` and lock-order inversions.
+3. `altanix_ai_slop_guard` - Detects slopsquatting dependencies, vacuous tests, swallowed errors, and `todo!()` stubs.
+4. `altanix_semver_check` - Compares Rust API signatures to flag SemVer breaking changes.
+5. `altanix_cve_reachability` - Scans lockfiles against OSV.dev & CISA KEV with reachability checks.
+6. `altanix_compliance_report` - Evaluates a diff against EU CRA, NIS2 Art. 21, and DORA controls.
+
+## Build & Run from Source
+
+### Cargo (Rust 1.85+)
 ```bash
-brew tap mysma-9403/tap
-brew install altanix
+cargo build --release
+./target/release/altanix mcp
 ```
 
-### macOS and Linux (Shell Installer)
+Or run unit tests:
 ```bash
-curl -fsSL https://altanix.dev/install.sh | sh
+cargo test
 ```
 
-### Windows (PowerShell)
-```powershell
-irm https://altanix.dev/install.ps1 | iex
-```
-
-## Quickstart Commands
-
-### 1. Local Stdio MCP Server (Claude Code, Cursor, Windsurf, Antigravity)
-Logs write to `stderr`, keeping `stdout` strictly clean JSON-RPC 2.0:
+### Docker (`stdio` transport)
+The included `Dockerfile` compiles the `altanix` Rust binary directly from `src/` in a multi-stage `rust:1.85-bookworm` build:
 ```bash
-altanix mcp
+docker build -t altanix-mcp .
+docker run -i --rm -v "$(pwd):/workspace" altanix-mcp
 ```
+
+### Claude Code / Cursor Configuration
 In Claude Code:
 ```bash
 claude mcp add altanix -- altanix mcp
 ```
-In Cursor (`~/.cursor/mcp.json`):
+
+In Cursor (`~/.cursor/mcp.json`) or Claude Desktop:
 ```json
 {
   "mcpServers": {
@@ -46,37 +62,12 @@ In Cursor (`~/.cursor/mcp.json`):
   }
 }
 ```
-Exposed MCP tools: `altanix_ai_slop_guard`, `altanix_taint_check`, `altanix_deadlock_check`, `altanix_semver_check`, `altanix_cve_reachability`, and `altanix_compliance_report`. See [docs/MCP_SERVER.md](docs/MCP_SERVER.md).
 
-In Docker (`stdio` transport):
-```bash
-docker build -t altanix-mcp .
-docker run -i --rm -v "$(pwd):/workspace" altanix-mcp
-```
+## Optional Prebuilt Installers
 
-### 2. AI-Code Guard & Slopsquatting Check
-Detects hallucinated or typosquatted packages across crates.io, npm, and PyPI, plus vacuous test assertions (`assert!(true)`), swallowed catches, `todo!()` stubs, and hardcoded credentials:
-```bash
-altanix ai-guard --check-registries
-```
+If you prefer a prebuilt binary instead of compiling from source:
+- **Homebrew (macOS / Linux):** `brew tap mysma-9403/tap && brew install altanix`
+- **Shell:** `curl -fsSL https://altanix.dev/install.sh | sh`
+- **PowerShell:** `irm https://altanix.dev/install.ps1 | iex`
 
-### 3. Local or Air-Gapped PR Review (Ollama / vLLM)
-Point `LLM_BASE_URL` at any OpenAI-compatible inference server so diffs stay inside your network:
-```bash
-export LLM_BASE_URL=http://localhost:11434/v1
-export LLM_MODEL=qwen2.5-coder:14b
-altanix scan --local --open
-```
-
-### 4. EU CRA / NIS2 / DORA Compliance Report & GitLab MR
-```bash
-altanix compliance-report --path . --output compliance.json --html-output compliance.html
-altanix review-mr --project-id group/repo --mr 12 --base-url https://gitlab.com
-```
-Ready-to-use `.gitlab-ci.yml` template: `curl -fsSL https://altanix.dev/gitlab-ci.yml -o .gitlab-ci.yml`
-
-### 5. Real-Time Dependency CVE & Full Repo Audit
-```bash
-altanix vuln-check --file Cargo.lock
-altanix audit-repo --path . --open
-```
+See [docs/MCP_SERVER.md](docs/MCP_SERVER.md) for CLI subcommands (`altanix ai-guard`, `altanix vuln-check`, `altanix compliance-report`).
